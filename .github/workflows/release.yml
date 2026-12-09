@@ -15,9 +15,21 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    name: Build Windows exe
-    runs-on: windows-latest
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin_name: claude-strip-proxy.exe
+            asset_name: claude-strip-proxy-windows-x86_64.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin_name: claude-strip-proxy
+            asset_name: claude-strip-proxy-macos-arm64
 
     steps:
       - name: Checkout repository
@@ -26,22 +38,41 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-msvc
+          targets: ${{ matrix.target }}
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
       - name: Build release binary
-        run: cargo build --release --target x86_64-pc-windows-msvc
+        run: cargo build --release --target ${{ matrix.target }}
 
       - name: Prepare release asset
-        shell: pwsh
+        shell: bash
         run: |
-          Copy-Item target/x86_64-pc-windows-msvc/release/claude-strip-proxy.exe claude-strip-proxy-windows-x86_64.exe
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin_name }}" "dist/${{ matrix.asset_name }}"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: dist/${{ matrix.asset_name }}
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          files: claude-strip-proxy-windows-x86_64.exe
+          files: dist/*
           generate_release_notes: true

@@ -20,14 +20,19 @@
 
 ## Запуск
 
-### Вариант 1: Готовый бинарник (Windows)
+### Вариант 1: Готовый бинарник
 
-1. Скачайте `claude-strip-proxy-windows-x86_64.exe` со страницы **Releases** в репозитории.
-2. Запустите файл из терминала:
+Скачайте файл для вашей ОС со страницы **Releases** в репозитории:
 
-```powershell
-.\claude-strip-proxy-windows-x86_64.exe
-```
+- **Windows (x86_64)**: `claude-strip-proxy-windows-x86_64.exe`
+  ```powershell
+  .\claude-strip-proxy-windows-x86_64.exe
+  ```
+- **macOS (Apple Silicon)**: `claude-strip-proxy-macos-arm64`
+  ```bash
+  chmod +x ./claude-strip-proxy-macos-arm64
+  ./claude-strip-proxy-macos-arm64
+  ```
 
 ### Вариант 2: Из исходников
 
@@ -53,4 +58,4 @@ Strip proxy listening on http://127.0.0.1:15725 -> http://127.0.0.1:15721
 ## Разработка и CI/CD
 
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — проверка форматирования (`cargo fmt`), линтер (`cargo clippy`) и тесты (`cargo test`) на каждый `push` в `main`/`master` и `pull_request`.
-- [`.github/workflows/release.yml`](.github/workflows/release.yml) — автоматическая сборка `claude-strip-proxy-windows-x86_64.exe` и публикация GitHub Release при пуше тега вида `v*` (например, `v0.1.0`) или ручном запуске через **Actions**.
+- [`.github/workflows/release.yml`](.github/workflows/release.yml) — автоматическая сборка `claude-strip-proxy-windows-x86_64.exe` (Windows) и `claude-strip-proxy-macos-arm64` (macOS Apple Silicon) и публикация GitHub Release при пуше тега вида `v*` (например, `v0.1.0`) или ручном запуске через **Actions**.
