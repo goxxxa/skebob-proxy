@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>skebob-proxy — Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f242c;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--muted); }
+    .btn-primary {
+      background: #238636;
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #2ea043; border-color: rgba(240, 246, 252, 0.2); }
+    .btn-accent {
+      background: #1f6feb;
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+    }
+    .btn-accent:hover { background: #388bfd; }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .status-msg {
+      font-size: 12px;
+      color: var(--green);
+    }
+    pre {
+      margin: 12px 0 0;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 210px;
+      color: #c9d1d9;
+    }
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pill-ok { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+    .pill-warn { background: rgba(210, 153, 34, 0.15); color: var(--yellow); }
+    .pill-err { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+    .pill-tool {
+      background: rgba(88, 166, 255, 0.12);
+      color: var(--accent);
+      margin-right: 4px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>skebob-proxy</h1>
+        <span class="badge" id="listenAddr">127.0.0.1:15725</span>
+      </div>
+      <div class="header-meta">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="autoRefresh" checked />
+          Автообновление (1.5с)
+        </label>
+        <button class="btn" onclick="fetchState()">Обновить</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="card">
+        <div class="stat-label">Всего запросов</div>
+        <div class="stat-value" id="statRequests">0</div>
+        <div class="stat-sub" id="statUpstream">Upstream: —</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Сэкономлено байт</div>
+        <div class="stat-value" id="statSavedBytes">0</div>
+        <div class="stat-sub" id="statSavedTokens">~0 токенов (оценка)</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Вырезано инструментов</div>
+        <div class="stat-value" id="statRemovedTools">0</div>
+        <div class="stat-sub">встроенных bloat tools</div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Настройки на лету</h2>
+        <div class="field">
+          <label for="cfgUpstream">Upstream URL</label>
+          <input type="text" id="cfgUpstream" />
+        </div>
+        <div class="toggle-row">
+          <span>Заменять системный промпт (<code>system</code>)</span>
+          <input type="checkbox" id="cfgStripSystem" />
+        </div>
+        <div class="field">
+          <label for="cfgSystemText">Текст замены <code>system</code></label>
+          <input type="text" id="cfgSystemText" />
+        </div>
+        <div class="toggle-row">
+          <span>Вырезать встроенные инструменты (<code>tools</code>)</span>
+          <input type="checkbox" id="cfgStripTools" />
+        </div>
+        <div class="field">
+          <label for="cfgBloatTools">Вырезаемые инструменты (через запятую)</label>
+          <input type="text" id="cfgBloatTools" />
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" onclick="saveConfig()">Сохранить настройки</button>
+          <span class="status-msg" id="saveStatus"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Тест прокси</h2>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">
+          Отправляет тестовый JSON-запрос с длинным <code>system</code> и набором инструментов (<code>artifacts</code>, <code>web_search</code>, <code>my_mcp_tool</code>) через логику обрезки.
+        </p>
+        <div class="toggle-row">
+          <span>Также переслать на upstream</span>
+          <input type="checkbox" id="testForward" checked />
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-accent" onclick="runTest()">Отправить тест</button>
+          <span class="status-msg" id="testSummary"></span>
+        </div>
+        <pre id="testOutput">Нажмите «Отправить тест», чтобы увидеть результат...</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-header">
+        <h2 style="margin:0;">Лог запросов</h2>
+        <button class="btn" onclick="clearLogs()">Очистить лог</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Время</th>
+              <th>Метод</th>
+              <th>Путь</th>
+              <th>Статус</th>
+              <th>Время (ms)</th>
+              <th>Размер (до → после)</th>
+              <th>Сэкономлено</th>
+              <th>Удалены</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="8" class="empty">Запросов пока нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let configLoaded = false;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function statusClass(code) {
+      if (code >= 200 && code < 300) return "pill-ok";
+      if (code >= 400 && code < 500) return "pill-warn";
+      return "pill-err";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch("/_ui/api/state");
+        const data = await res.json();
+
+        document.getElementById("listenAddr").textContent = data.listen_addr;
+        document.getElementById("statRequests").textContent = data.stats.total_requests;
+        document.getElementById("statUpstream").textContent = "Upstream: " + data.config.upstream_url;
+        document.getElementById("statSavedBytes").textContent = formatBytes(data.stats.total_saved_bytes);
+        const estTokens = Math.round(data.stats.total_saved_bytes / 4);
+        document.getElementById("statSavedTokens").textContent = "~" + estTokens + " токенов (оценка)";
+        document.getElementById("statRemovedTools").textContent = data.stats.total_removed_tools;
+
+        if (!configLoaded) {
+          document.getElementById("cfgUpstream").value = data.config.upstream_url;
+          document.getElementById("cfgStripSystem").checked = data.config.strip_system;
+          document.getElementById("cfgSystemText").value = data.config.system_replacement;
+          document.getElementById("cfgStripTools").checked = data.config.strip_tools;
+          document.getElementById("cfgBloatTools").value = data.config.bloat_tools.join(", ");
+          configLoaded = true;
+        }
+
+        renderLogs(data.stats.logs);
+      } catch (e) {
+        console.error("Failed to fetch state:", e);
+      }
+    }
+
+    function renderLogs(logs) {
+      const tbody = document.getElementById("logsBody");
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty">Запросов пока нет</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.map((l) => {
+        const time = new Date(l.timestamp_ms).toLocaleTimeString();
+        const toolsHtml = l.removed_tools.length
+          ? l.removed_tools.map((t) => `<span class="pill pill-tool">${escapeHtml(t)}</span>`).join("")
+          : '<span style="color:var(--muted)">—</span>';
+        const sysBadge = l.system_stripped ? ' <span class="pill pill-tool">system</span>' : "";
+        return `
+          <tr>
+            <td class="mono">${escapeHtml(time)}</td>
+            <td class="mono">${escapeHtml(l.method)}</td>
+            <td class="mono">${escapeHtml(l.path)}</td>
+            <td><span class="pill ${statusClass(l.status)}">${l.status}</span></td>
+            <td class="mono">${l.duration_ms}</td>
+            <td class="mono">${l.original_bytes} → ${l.stripped_bytes} B</td>
+            <td class="mono" style="color:var(--green)">-${l.saved_bytes} B</td>
+            <td>${toolsHtml}${sysBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function saveConfig() {
+      const bloatTools = document.getElementById("cfgBloatTools").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const payload = {
+        upstream_url: document.getElementById("cfgUpstream").value.trim(),
+        strip_system: document.getElementById("cfgStripSystem").checked,
+        system_replacement: document.getElementById("cfgSystemText").value,
+        strip_tools: document.getElementById("cfgStripTools").checked,
+        bloat_tools: bloatTools,
+      };
+
+      const res = await fetch("/_ui/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const statusEl = document.getElementById("saveStatus");
+      if (res.ok) {
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = "Сохранено";
+        configLoaded = false;
+        fetchState();
+      } else {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = "Ошибка сохранения";
+      }
+      setTimeout(() => { statusEl.textContent = ""; }, 2500);
+    }
+
+    async function clearLogs() {
+      await fetch("/_ui/api/clear", { method: "POST" });
+      fetchState();
+    }
+
+    async function runTest() {
+      const forward = document.getElementById("testForward").checked;
+      const summaryEl = document.getElementById("testSummary");
+      const outEl = document.getElementById("testOutput");
+      summaryEl.textContent = "Выполняется...";
+
+      try {
+        const res = await fetch("/_ui/api/test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ forward }),
+        });
+        const data = await res.json();
+        summaryEl.style.color = "var(--green)";
+        summaryEl.textContent = `Сэкономлено ${data.saved_bytes} B, upstream: ${data.upstream_status ?? "не вызывался"}`;
+        outEl.textContent = JSON.stringify(data.stripped_payload, null, 2);
+        fetchState();
+      } catch (e) {
+        summaryEl.style.color = "var(--red)";
+        summaryEl.textContent = "Ошибка теста";
+        outEl.textContent = String(e);
+      }
+    }
+
+    fetchState();
+    setInterval(() => {
+      if (document.getElementById("autoRefresh").checked) {
+        fetchState();
+      }
+    }, 1500);
+  </script>
+</body>
+</html>
